@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>سوبر ماركت البرنس — نظام الكاشير</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #fff5f5;
+      --card: #ffffff;
+      --red: #c81e1e;
+      --red-dark: #7f1d1d;
+      --red-soft: #fee2e2;
+      --red-border: #fca5a5;
+      --text: #111827;
+      --muted: #6b7280;
+      --green: #15803d;
+      --amber: #b45309;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 78px;
+      font-size: 15px;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--red-dark), var(--red));
+      color: #fff;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 3px 10px rgba(127, 29, 29, 0.25);
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+
+    .app-header small {
+      display: block;
+      font-size: 0.74rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 10px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--red-border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(200, 30, 30, 0.06);
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--red-dark);
+      border-bottom: 1px solid var(--red-soft);
+      padding-bottom: 6px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--red-border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .form-row > input,
+    .form-row > select {
+      flex: 1 1 130px;
+      width: auto;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--red);
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-primary:active {
+      background: var(--red-dark);
+    }
+
+    .btn-secondary {
+      background: var(--red-soft);
+      color: var(--red-dark);
+    }
+
+    .btn-mini {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .cat-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .cat-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      white-space: nowrap;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      background: var(--red-soft);
+      color: var(--red-dark);
+      border: 1px solid var(--red-border);
+      font-weight: 800;
+    }
+
+    .cat-chip.active {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .item-tile {
+      background: #fffafa;
+      border: 1px solid var(--red-border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .item-tile:active {
+      background: var(--red-soft);
+      border-color: var(--red);
+    }
+
+    .item-name {
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+    }
+
+    .item-info {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .item-price {
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: var(--red);
+    }
+
+    .bill-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--red-border);
+      gap: 8px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper button {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      background: var(--red-soft);
+      color: var(--red-dark);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+      font-size: 0.92rem;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 2px solid var(--red);
+      font-weight: 900;
+      font-size: 1.08rem;
+      color: var(--red-dark);
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--red-border);
+      border-right: 4px solid var(--red);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stat-card small {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .stat-card strong {
+      font-size: 1.02rem;
+      color: var(--red-dark);
+    }
+
+    .record-card {
+      border: 1px solid var(--red-border);
+      background: #fffafa;
+      border-radius: 10px;
+      padding: 9px;
+      margin-bottom: 8px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+
+    .record-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .pill-red {
+      background: var(--red-soft);
+      color: var(--red-dark);
+    }
+
+    .pill-green {
+      background: #dcfce7;
+      color: var(--green);
+    }
+
+    .pill-amber {
+      background: #fef3c7;
+      color: var(--amber);
+    }
+
+    .scanner-box {
+      display: none;
+      margin-top: 8px;
+      border: 1px solid var(--red-border);
+      border-radius: 12px;
+      padding: 8px;
+      background: #fffafa;
+    }
+
+    .qr-reader {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .ai-reply-box {
+      background: #fffafa;
+      border: 1px solid var(--red-border);
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 76px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+
+    .banner-msg {
+      position: fixed;
+      top: 64px;
+      left: 12px;
+      right: 12px;
+      max-width: 636px;
+      margin: 0 auto;
+      background: var(--red-dark);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 2px solid var(--red-border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 30;
+    }
+
+    .bar-btn {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      padding: 10px 2px;
+      font-size: 0.78rem;
+    }
+
+    .bar-btn.active {
+      color: var(--red);
+      background: #fff5f5;
+      border-top: 3px solid var(--red);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>سوبر ماركت البرنس</h1>
+      <small>إدارة جورج سمير برنس • باركود • شكك • مخزون • أرباح</small>
+    </div>
+    <span id="clock-txt" style="font-size:0.82rem;font-weight:700;"></span>
+  </header>
+
+  <div id="banner-msg" class="banner-msg"></div>
+
+  <main class="container">
+    <!-- الكاشير والباركود -->
+    <section id="view-pos" class="view active">
+      <div class="panel">
+        <div class="panel-title">الباركود والبحث</div>
+        <div class="form-row">
+          <input id="barcode-search" type="text" placeholder="كود الباركود أو اسم الصنف..." autocomplete="off" />
+          <button type="button" class="btn-primary" id="btn-add-code">إضافة</button>
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <button type="button" class="btn-secondary" style="flex:1;" id="btn-cam-pos">فتح كاميرا الباركود</button>
+        </div>
+        <div id="scanner-pos" class="scanner-box">
+          <div id="reader-pos" class="qr-reader"></div>
+          <div class="form-row" style="margin-top:8px;margin-bottom:0;">
+            <button type="button" class="btn-secondary btn-mini" id="btn-stop-pos">إغلاق الكاميرا</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">الفاتورة الحالية</div>
+        <div id="bill-list"></div>
+        <div class="summary-row">
+          <span>المجموع:</span>
+          <strong id="bill-sub">0.00 ج.م</strong>
+        </div>
+        <div class="form-row">
+          <input id="bill-discount" type="number" min="0" step="0.5" placeholder="خصم (ج.م)" />
+          <select id="bill-pay-type">
+            <option value="نقدي">نقدي</option>
+            <option value="شك">شك</option>
+            <option value="فودافون كاش">فودافون كاش</option>
+            <option value="فيزا">فيزا</option>
+          </select>
+        </div>
+        <div id="pos-shk-inputs" style="display:none;" class="form-row">
+          <input id="pos-shk-no" type="text" placeholder="رقم الشك" />
+          <input id="pos-shk-person" type="text" placeholder="الاسم / الملاحظة" />
+        </div>
+        <div class="summary-total">
+          <span>الإجمالي النهائي:</span>
+          <span id="bill-total">0.00 ج.م</span>
+        </div>
+        <div class="form-row" style="margin-top:10px;margin-bottom:0;">
+          <button type="button" class="btn-primary" style="flex:2;" id="btn-finish-sale">إتمام البيع</button>
+          <button type="button" class="btn-secondary" style="flex:1;" id="btn-clear-bill">تفريغ</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">الأصناف حسب القسم</div>
+        <div id="pos-cat-bar" class="cat-bar"></div>
+        <div id="pos-items-grid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- الشكك -->
+    <section id="view-shk" class="view">
+      <div class="panel">
+        <div class="panel-title">إضافة شك جديد</div>
+        <form id="shk-add-form">
+          <div class="form-row">
+            <input id="shk-no" type="text" placeholder="رقم الشك" required />
+            <input id="shk-name" type="text" placeholder="اسم الشخص / الجهة" required />
+          </div>
+          <div class="form-row">
+            <input id="shk-val" type="number" min="0" step="0.5" placeholder="المبلغ (ج.م)" required />
+            <select id="shk-side">
+              <option value="لنا">شك لنا</option>
+              <option value="علينا">شك علينا</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <input id="shk-date" type="date" required />
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;">حفظ الشك</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">سجل الشكك</div>
+        <div id="shk-records"></div>
+      </div>
+    </section>
+
+    <!-- المخزون -->
+    <section id="view-inv" class="view">
+      <div class="panel">
+        <div class="panel-title">إضافة أو تحديث صنف بالمخزون (يحسب متوسط سعر الشراء تلقائياً)</div>
+        <form id="inv-add-form">
+          <div class="form-row">
+            <input id="inv-bar" type="text" placeholder="كود الباركود" required />
+            <button type="button" class="btn-secondary" id="btn-cam-inv">مسح باركود</button>
+          </div>
+          <div id="scanner-inv" class="scanner-box">
+            <div id="reader-inv" class="qr-reader"></div>
+            <div class="form-row" style="margin-top:8px;margin-bottom:0;">
+              <button type="button" class="btn-secondary btn-mini" id="btn-stop-inv">إغلاق الكاميرا</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <input id="inv-title" type="text" placeholder="اسم الصنف" required />
+            <select id="inv-cat" required></select>
+          </div>
+          <div class="form-row">
+            <input id="inv-buy" type="number" min="0" step="0.25" placeholder="سعر الشراء" required />
+            <input id="inv-sell" type="number" min="0" step="0.25" placeholder="سعر البيع" required />
+            <input id="inv-count" type="number" min="0" step="1" placeholder="الكمية الجديدة" required />
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;">حفظ / دمج في المخزون</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">المخزون الحالي حسب القسم</div>
+        <div id="inv-cat-bar" class="cat-bar"></div>
+        <div id="inv-records"></div>
+      </div>
+    </section>
+
+    <!-- الأرباح -->
+    <section id="view-prof" class="view">
+      <div id="prof-lock-box" class="panel" style="text-align:center;">
+        <div class="panel-title">قسم الأرباح محمي بكلمة سر</div>
+        <p style="margin:0 0 10px;color:var(--muted);font-size:0.88rem;">أدخل كلمة السر لعرض الأرباح والفواتير</p>
+        <div class="form-row" style="justify-content:center;margin-bottom:0;">
+          <input id="prof-pin-input" type="password" inputmode="numeric" placeholder="كلمة السر" style="max-width:220px;text-align:center;" />
+          <button type="button" class="btn-primary" id="btn-unlock-prof">فتح الأرباح</button>
+        </div>
+      </div>
+
+      <div id="prof-unlocked-content" style="display:none;">
+        <div class="form-row" style="justify-content:flex-end;margin-bottom:8px;">
+          <button type="button" class="btn-secondary btn-mini" id="btn-lock-prof">قفل الأرباح</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="stat-card">
+            <small>إجمالي المبيعات</small>
+            <strong id="out-sales">0.00 ج.م</strong>
+          </div>
+          <div class="stat-card">
+            <small>صافي الأرباح</small>
+            <strong id="out-profit">0.00 ج.م</strong>
+          </div>
+          <div class="stat-card">
+            <small>إجمالي التكلفة</small>
+            <strong id="out-cost">0.00 ج.م</strong>
+          </div>
+          <div class="stat-card">
+            <small>قيمة المخزون</small>
+            <strong id="out-stock">0.00 ج.م</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">سجل الفواتير والأرباح</div>
+          <div id="prof-records"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- المساعد الذكي -->
+    <section id="view-ai" class="view">
+      <div class="panel">
+        <div class="panel-title">مساعد AI للنظام</div>
+        <div class="form-row">
+          <input id="ai-prompt-input" type="text" placeholder="اسأل عن المخزون، الشكك، أو اكتب أمر (مثل: افتح المخزون)..." autocomplete="off" />
+          <button type="button" class="btn-primary" id="btn-ai-send">إرسال</button>
+        </div>
+        <div class="form-row">
+          <button type="button" class="btn-secondary btn-mini" data-ai-q="ملخص">ملخص سريع</button>
+          <button type="button" class="btn-secondary btn-mini" data-ai-q="نواقص">نواقص المخزون</button>
+          <button type="button" class="btn-secondary btn-mini" data-ai-q="الشكك">حالة الشكك</button>
+        </div>
+        <div id="ai-reply-box" class="ai-reply-box">جاهز لمساعدتك في متابعة المخزون والشكك والفواتير.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-bar">
+    <button type="button" class="bar-btn active" data-v="pos">الكاشير</button>
+    <button type="button" class="bar-btn" data-v="shk">الشكك</button>
+    <button type="button" class="bar-btn" data-v="inv">المخزون</button>
+    <button type="button" class="bar-btn" data-v="prof">الأرباح</button>
+    <button type="button" class="bar-btn" data-v="ai">المساعد</button>
+  </nav>
+
+  <script>
+    (function () {
+      const STORE = {
+        items: "elprince_new_items_v1",
+        bills: "elprince_new_bills_v1",
+        shks: "elprince_new_shks_v1"
+      };
+      const PROFIT_PASS = "7928";
+
+      const CATEGORIES = [
+        "جبن وألبان",
+        "مكرونات",
+        "زيوت",
+        "سمنة",
+        "مجمدات",
+        "حلويات",
+        "شيبسيات",
+        "ثلاجات"
+      ];
+
+      const defaultItems = [
+        { bar: "6221001", title: "لبن 1 لتر", cat: "جبن وألبان", buy: 32, sell: 38, count: 20 },
+        { bar: "6221002", title: "مكرونة 400 جم", cat: "مكرونات", buy: 12, sell: 15, count: 30 },
+        { bar: "6221003", title: "زيت 700 مل", cat: "زيوت", buy: 47, sell: 55, count: 15 },
+        { bar: "6221004", title: "سمنة 700 جم", cat: "سمنة", buy: 60, sell: 70, count: 12 }
+      ];
+
+      function loadArr(key, fallback) {
+        try {
+          const data = localStorage.getItem(key);
+          return data ? JSON.parse(data) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function saveArr(key, arr) {
+        try {
+          localStorage.setItem(key, JSON.stringify(arr));
+        } catch (err) {}
+      }
+
+      let items = loadArr(STORE.items, defaultItems);
+      let bills = loadArr(STORE.bills, []);
+      let shks = loadArr(STORE.shks, []);
+      let cart = [];
+      let activeScanner = null;
+      let activeTarget = null;
+      let isHandlingScan = false;
+      let profitUnlocked = false;
+      let selectedPosCat = "الكل";
+      let selectedInvCat = "الكل";
+
+      const invCatSelect = document.getElementById("inv-cat");
+      CATEGORIES.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        invCatSelect.appendChild(opt);
+      });
+
+      function renderCatBar(containerId, activeCat, onSelect) {
+        const bar = document.getElementById(containerId);
+        bar.innerHTML = "";
+        ["الكل", ...CATEGORIES].forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-chip" + (cat === activeCat ? " active" : "");
+          btn.textContent = cat;
+          btn.addEventListener("click", () => onSelect(cat));
+          bar.appendChild(btn);
+        });
+      }
+
+      function showMsg(text) {
+        const box = document.getElementById("banner-msg");
+        box.textContent = text;
+        box.style.display = "block";
+        clearTimeout(box._t);
+        box._t = setTimeout(() => {
+          box.style.display = "none";
+        }, 2600);
+      }
+
+      function updateClock() {
+        document.getElementById("clock-txt").textContent = new Date().toLocaleTimeString("ar-EG", {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      async function openTab(viewKey) {
+        await stopScanner();
+        document.querySelectorAll(".bar-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.v === viewKey);
+        });
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        const targetView = document.getElementById("view-" + viewKey);
+        if (targetView) targetView.classList.add("active");
+        renderScreen();
+      }
+
+      async function stopScanner() {
+        document.getElementById("scanner-pos").style.display = "none";
+        document.getElementById("scanner-inv").style.display = "none";
+        isHandlingScan = false;
+        if (activeScanner) {
+          try {
+            await activeScanner.stop();
+            await activeScanner.clear();
+          } catch (e) {}
+          activeScanner = null;
+          activeTarget = null;
+        }
+      }
+
+      function getFastBarcodeConfig() {
+        const cfg = {
+          fps: 15,
+          qrbox: (viewfinderWidth, viewfinderHeight) => {
+            const w = Math.min(300, Math.floor(viewfinderWidth * 0.85));
+            const h = Math.min(130, Math.floor(viewfinderHeight * 0.55));
+            return { width: Math.max(180, w), height: Math.max(85, h) };
+          },
+          aspectRatio: 1.5,
+          disableFlip: false
+        };
+        if (typeof Html5QrcodeSupportedFormats !== "undefined") {
+          cfg.formatsToSupport = [
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.UPC_E,
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.CODE_39,
+            Html5QrcodeSupportedFormats.ITF,
+            Html5QrcodeSupportedFormats.QR_CODE
+          ];
+        }
+        return cfg;
+      }
+
+      async function startScanner(target) {
+        await stopScanner();
+        if (typeof Html5Qrcode === "undefined") {
+          showMsg("تعذر تحميل ماسح الباركود، اكتب الكود يدوياً");
+          return;
+        }
+        if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+          showMsg("الكاميرا تتطلب رابط HTTPS مثل رابط GitHub Pages");
+          return;
+        }
+        const wrapId = target === "pos" ? "scanner-pos" : "scanner-inv";
+        const readerId = target === "pos" ? "reader-pos" : "reader-inv";
+        document.getElementById(wrapId).style.display = "block";
+        activeTarget = target;
+        isHandlingScan = false;
+
+        try {
+          const qr = new Html5Qrcode(readerId, { verbose: false });
+          activeScanner = qr;
+          const cameraConfig = {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          };
+
+          await qr.start(
+            cameraConfig,
+            getFastBarcodeConfig(),
+            async (decodedText) => {
+              if (isHandlingScan) return;
+              const code = String(decodedText || "").trim();
+              if (!code) return;
+              isHandlingScan = true;
+              const currentTarget = activeTarget;
+              await stopScanner();
+              if (currentTarget === "pos") {
+                document.getElementById("barcode-search").value = code;
+                lookupCode();
+              } else if (currentTarget === "inv") {
+                document.getElementById("inv-bar").value = code;
+                showMsg("تم قراءة الباركود: " + code);
+              }
+            },
+            () => {}
+          );
+        } catch (err) {
+          await stopScanner();
+          showMsg("تعذر فتح الكاميرا، تأكد من السماح للكاميرا من المتصفح");
+        }
+      }
+
+      document.getElementById("btn-cam-pos").addEventListener("click", () => startScanner("pos"));
+      document.getElementById("btn-stop-pos").addEventListener("click", stopScanner);
+      document.getElementById("btn-cam-inv").addEventListener("click", () => startScanner("inv"));
+      document.getElementById("btn-stop-inv").addEventListener("click", stopScanner);
+
+      document.querySelectorAll(".bar-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openTab(btn.dataset.v));
+      });
+
+      document.getElementById("bill-pay-type").addEventListener("change", (e) => {
+        document.getElementById("pos-shk-inputs").style.display =
+          e.target.value === "شك" ? "flex" : "none";
+      });
+
+      function addItemToCart(prod) {
+        if (!prod) return false;
+        if (prod.count <= 0) {
+          showMsg("الصنف غير متوفر في المخزون");
+          return false;
+        }
+        const existing = cart.find((c) => c.bar === prod.bar);
+        if (existing) {
+          if (existing.qty >= prod.count) {
+            showMsg("الكمية أكبر من المتاح");
+            return false;
+          }
+          existing.qty += 1;
+        } else {
+          cart.push({
+            bar: prod.bar,
+            title: prod.title,
+            buy: Number(prod.buy || 0),
+            sell: Number(prod.sell || 0),
+            qty: 1
+          });
+        }
+        renderBill();
+        return true;
+      }
+
+      function lookupCode(overrideCode) {
+        const inputEl = document.getElementById("barcode-search");
+        const q = String(overrideCode !== undefined ? overrideCode : inputEl.value).trim();
+        if (!q) return;
+        const found =
+          items.find((x) => x.bar === q) ||
+          items.find((x) => x.title.includes(q) || x.bar.includes(q));
+        if (!found) {
+          showMsg("الصنف غير موجود: " + q);
+          return;
+        }
+        addItemToCart(found);
+        inputEl.value = "";
+        renderPosGrid();
+      }
+
+      // استقبال تلقائي لقارئ الباركود الخارجي (Keyboard Mode) في صفحة الكاشير
+      let hwBuffer = "";
+      let hwLastTime = 0;
+
+      document.addEventListener("keydown", (e) => {
+        const posActive = document.getElementById("view-pos").classList.contains("active");
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const isTypingElsewhere =
+          (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") &&
+          document.activeElement.id !== "barcode-search";
+
+        if (!posActive || isTypingElsewhere || e.ctrlKey || e.altKey || e.metaKey) return;
+
+        if (document.activeElement.id === "barcode-search") {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            hwBuffer = "";
+            lookupCode();
+          }
+          return;
+        }
+
+        const now = Date.now();
+        if (now - hwLastTime > 120) {
+          hwBuffer = "";
+        }
+        hwLastTime = now;
+
+        if (e.key === "Enter") {
+          if (hwBuffer.length >= 2) {
+            e.preventDefault();
+            const codeToFind = hwBuffer.trim();
+            hwBuffer = "";
+            lookupCode(codeToFind);
+          } else {
+            hwBuffer = "";
+          }
+          return;
+        }
+
+        if (e.key.length === 1) {
+          hwBuffer += e.key;
+        }
+      });
+
+      document.getElementById("btn-add-code").addEventListener("click", () => lookupCode());
+      document.getElementById("barcode-search").addEventListener("input", renderPosGrid);
+
+      function renderPosGrid() {
+        renderCatBar("pos-cat-bar", selectedPosCat, (cat) => {
+          selectedPosCat = cat;
+          renderPosGrid();
+        });
+
+        const q = document.getElementById("barcode-search").value.trim();
+        let list = items;
+        if (selectedPosCat !== "الكل") {
+          list = list.filter((x) => (x.cat || "أخرى") === selectedPosCat);
+        }
+        if (q) {
+          list = list.filter((x) => x.title.includes(q) || x.bar.includes(q));
+        }
+
+        const grid = document.getElementById("pos-items-grid");
+        grid.innerHTML = "";
+        if (!list.length) {
+          grid.innerHTML = "<div style='color:#6b7280'>لا توجد أصناف في هذا القسم</div>";
+          return;
+        }
+        list.forEach((prod) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "item-tile";
+          card.innerHTML =
+            "<div><div class='item-name'>" + prod.title + "</div>" +
+            "<div class='item-info'>" + (prod.cat || "غير مصنف") + " • باركود: " + prod.bar + " | مخزون: " + prod.count + "</div></div>" +
+            "<div class='item-price'>" + Number(prod.sell).toFixed(2) + " ج.م</div>";
+          card.addEventListener("click", () => addItemToCart(prod));
+          grid.appendChild(card);
+        });
+      }
+
+      function renderBill() {
+        const box = document.getElementById("bill-list");
+        box.innerHTML = "";
+        if (!cart.length) {
+          box.innerHTML = "<div style='color:#6b7280;padding:8px 0;'>الفاتورة فارغة</div>";
+        } else {
+          cart.forEach((row, idx) => {
+            const div = document.createElement("div");
+            div.className = "bill-line";
+            div.innerHTML =
+              "<div><strong>" + row.title + "</strong><div style='font-size:0.78rem;color:#6b7280;'>" +
+              (row.sell * row.qty).toFixed(2) + " ج.م</div></div>" +
+              "<div class='stepper'>" +
+              "<button type='button' data-op='dec'>-</button>" +
+              "<span>" + row.qty + "</span>" +
+              "<button type='button' data-op='inc'>+</button>" +
+              "<button type='button' data-op='rm'>×</button>" +
+              "</div>";
+            div.querySelector("[data-op='dec']").addEventListener("click", () => changeCartQty(idx, -1));
+            div.querySelector("[data-op='inc']").addEventListener("click", () => changeCartQty(idx, 1));
+            div.querySelector("[data-op='rm']").addEventListener("click", () => {
+              cart.splice(idx, 1);
+              renderBill();
+            });
+            box.appendChild(div);
+          });
+        }
+
+        const sub = cart.reduce((s, x) => s + x.sell * x.qty, 0);
+        const disc = Math.max(0, Number(document.getElementById("bill-discount").value) || 0);
+        const total = Math.max(0, sub - disc);
+        document.getElementById("bill-sub").textContent = sub.toFixed(2) + " ج.م";
+        document.getElementById("bill-total").textContent = total.toFixed(2) + " ج.م";
+      }
+
+      function changeCartQty(idx, delta) {
+        const row = cart[idx];
+        if (!row) return;
+        const prod = items.find((x) => x.bar === row.bar);
+        const next = row.qty + delta;
+        if (next <= 0) cart.splice(idx, 1);
+        else if (prod && next > prod.count) {
+          showMsg("الكمية أكبر من المتاح");
+          return;
+        } else row.qty = next;
+        renderBill();
+      }
+
+      document.getElementById("bill-discount").addEventListener("input", renderBill);
+
+      document.getElementById("btn-clear-bill").addEventListener("click", () => {
+        cart = [];
+        document.getElementById("bill-discount").value = "";
+        renderBill();
+      });
+
+      document.getElementById("btn-finish-sale").addEventListener("click", () => {
+        if (!cart.length) {
+          showMsg("أضف أصنافاً أولاً");
+          return;
+        }
+        const sub = cart.reduce((s, x) => s + x.sell * x.qty, 0);
+        const costTotal = cart.reduce((s, x) => s + x.buy * x.qty, 0);
+        const disc = Math.max(0, Number(document.getElementById("bill-discount").value) || 0);
+        const total = Math.max(0, sub - disc);
+        const profit = total - costTotal;
+        const payType = document.getElementById("bill-pay-type").value;
+
+        if (payType === "شك") {
+          shks.unshift({
+            no: document.getElementById("pos-shk-no").value.trim() || ("شك-" + Date.now().toString().slice(-4)),
+            name: document.getElementById("pos-shk-person").value.trim() || "فاتورة بيع",
+            side: "لنا",
+            val: total,
+            date: new Date().toISOString().slice(0, 10),
+            done: false
+          });
+        }
+
+        cart.forEach((row) => {
+          const prod = items.find((x) => x.bar === row.bar);
+          if (prod) prod.count = Math.max(0, prod.count - row.qty);
+        });
+
+        bills.unshift({
+          id: "فـ" + Date.now().toString().slice(-5),
+          date: new Date().toLocaleDateString("ar-EG"),
+          payType: payType,
+          total: total,
+          costTotal: costTotal,
+          profit: profit
+        });
+
+        cart = [];
+        document.getElementById("bill-discount").value = "";
+        document.getElementById("pos-shk-no").value = "";
+        document.getElementById("pos-shk-person").value = "";
+        saveArr(STORE.items, items);
+        saveArr(STORE.bills, bills);
+        saveArr(STORE.shks, shks);
+        renderScreen();
+        showMsg("تم البيع (" + payType + ")");
+      });
+
+      // الشكك
+      document.getElementById("shk-add-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        shks.unshift({
+          no: document.getElementById("shk-no").value.trim(),
+          name: document.getElementById("shk-name").value.trim(),
+          val: Number(document.getElementById("shk-val").value) || 0,
+          side: document.getElementById("shk-side").value,
+          date: document.getElementById("shk-date").value,
+          done: false
+        });
+        saveArr(STORE.shks, shks);
+        e.target.reset();
+        renderShks();
+        showMsg("تم حفظ الشك");
+      });
+
+      function renderShks() {
+        const box = document.getElementById("shk-records");
+        box.innerHTML = "";
+        if (!shks.length) {
+          box.innerHTML = "<div style='color:#6b7280'>لا توجد شكك مسجلة</div>";
+          return;
+        }
+        shks.forEach((s, idx) => {
+          const card = document.createElement("div");
+          card.className = "record-card";
+          card.innerHTML =
+            "<div class='record-top'><span>شك #" + s.no + " — " + s.name + "</span>" +
+            "<span class='pill " + (s.done ? "pill-green" : "pill-amber") + "'>" +
+            (s.done ? "خالص" : "معلق") + "</span></div>" +
+            "<div class='record-sub'><span>" + s.side + " • " + Number(s.val).toFixed(2) +
+            " ج.م • " + s.date + "</span><div>" +
+            "<button type='button' class='btn-secondary btn-mini' data-act='toggle'>تغيير</button> " +
+            "<button type='button' class='btn-secondary btn-mini' data-act='del'>حذف</button></div></div>";
+          card.querySelector("[data-act='toggle']").addEventListener("click", () => {
+            shks[idx].done = !shks[idx].done;
+            saveArr(STORE.shks, shks);
+            renderShks();
+          });
+          card.querySelector("[data-act='del']").addEventListener("click", () => {
+            shks.splice(idx, 1);
+            saveArr(STORE.shks, shks);
+            renderShks();
+          });
+          box.appendChild(card);
+        });
+      }
+
+      // المخزون - دمج وحساب متوسط سعر الشراء المرجح مع القسم
+      function mergeProductStock(idx, addQty, newBuyPrice, newSellPrice, newTitle, newCat) {
+        const old = items[idx];
+        const oldQty = Math.max(0, Number(old.count) || 0);
+        const oldBuy = Math.max(0, Number(old.buy) || 0);
+        const totalQty = oldQty + addQty;
+        const avgBuy = totalQty > 0 ? ((oldQty * oldBuy) + (addQty * newBuyPrice)) / totalQty : newBuyPrice;
+
+        items[idx] = {
+          bar: old.bar,
+          title: newTitle || old.title,
+          cat: newCat || old.cat || CATEGORIES[0],
+          buy: Number(avgBuy.toFixed(2)),
+          sell: newSellPrice !== null ? newSellPrice : Number(old.sell),
+          count: totalQty
+        };
+        saveArr(STORE.items, items);
+        renderScreen();
+        showMsg("تمت الإضافة • متوسط الشراء الجديد: " + items[idx].buy.toFixed(2) + " ج.م");
+      }
+
+      document.getElementById("inv-add-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const bar = document.getElementById("inv-bar").value.trim();
+        const title = document.getElementById("inv-title").value.trim();
+        const cat = document.getElementById("inv-cat").value;
+        const buy = Number(document.getElementById("inv-buy").value) || 0;
+        const sell = Number(document.getElementById("inv-sell").value) || 0;
+        const count = parseInt(document.getElementById("inv-count").value, 10) || 0;
+        if (!bar || !title) return;
+
+        const idx = items.findIndex((x) => x.bar === bar);
+        if (idx >= 0) {
+          mergeProductStock(idx, count, buy, sell, title, cat);
+        } else {
+          items.unshift({ bar, title, cat, buy, sell, count });
+          saveArr(STORE.items, items);
+          renderScreen();
+          showMsg("تم حفظ الصنف الجديد بالمخزون");
+        }
+        e.target.reset();
+      });
+
+      function renderInv() {
+        renderCatBar("inv-cat-bar", selectedInvCat, (cat) => {
+          selectedInvCat = cat;
+          renderInv();
+        });
+
+        const box = document.getElementById("inv-records");
+        box.innerHTML = "";
+        const filtered = selectedInvCat === "الكل"
+          ? items.map((prod, idx) => ({ prod, idx }))
+          : items
+              .map((prod, idx) => ({ prod, idx }))
+              .filter(({ prod }) => (prod.cat || "أخرى") === selectedInvCat);
+
+        if (!filtered.length) {
+          box.innerHTML = "<div style='color:#6b7280'>لا توجد أصناف في هذا القسم</div>";
+          return;
+        }
+
+        filtered.forEach(({ prod, idx }) => {
+          const card = document.createElement("div");
+          card.className = "record-card";
+          card.innerHTML =
+            "<div class='record-top'><span>" + prod.title + "</span>" +
+            "<div style='display:flex;gap:4px;align-items:center;'>" +
+            "<span class='pill pill-amber'>" + (prod.cat || "غير مصنف") + "</span>" +
+            "<span class='pill pill-red'>" + Number(prod.sell).toFixed(2) + " ج.م</span></div></div>" +
+            "<div class='record-sub'><span>باركود: " + prod.bar + " | شراء (متوسط): " + Number(prod.buy).toFixed(2) +
+            " | مخزون: " + prod.count + "</span>" +
+            "<div style='display:flex;gap:6px;'>" +
+            "<button type='button' class='btn-primary btn-mini' data-act='add-qty'>إضافة</button>" +
+            "<button type='button' class='btn-secondary btn-mini' data-act='del'>حذف</button>" +
+            "</div></div>";
+
+          card.querySelector("[data-act='add-qty']").addEventListener("click", () => {
+            const qtyInput = prompt("أدخل الكمية الجديدة المراد إضافتها للصنف (" + prod.title + "):", "1");
+            if (qtyInput === null) return;
+            const addQty = parseInt(qtyInput, 10);
+            if (!addQty || addQty <= 0) {
+              showMsg("أدخل كمية صحيحة أكبر من صفر");
+              return;
+            }
+            const buyInput = prompt("أدخل سعر الشراء للكمية الجديدة (ج.م):", String(prod.buy));
+            if (buyInput === null) return;
+            const newBuy = parseFloat(buyInput);
+            if (isNaN(newBuy) || newBuy < 0) {
+              showMsg("أدخل سعر شراء صحيح");
+              return;
+            }
+            mergeProductStock(idx, addQty, newBuy, null, prod.title, prod.cat);
+          });
+
+          card.querySelector("[data-act='del']").addEventListener("click", () => {
+            items.splice(idx, 1);
+            saveArr(STORE.items, items);
+            renderScreen();
+          });
+          box.appendChild(card);
+        });
+      }
+
+      function unlockProf() {
+        const pinInput = document.getElementById("prof-pin-input");
+        if (pinInput.value.trim() === PROFIT_PASS) {
+          profitUnlocked = true;
+          pinInput.value = "";
+          renderProf();
+          showMsg("تم فتح قسم الأرباح");
+        } else {
+          showMsg("كلمة السر غير صحيحة");
+        }
+      }
+
+      document.getElementById("btn-unlock-prof").addEventListener("click", unlockProf);
+      document.getElementById("prof-pin-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          unlockProf();
+        }
+      });
+      document.getElementById("btn-lock-prof").addEventListener("click", () => {
+        profitUnlocked = false;
+        renderProf();
+        showMsg("تم قفل قسم الأرباح");
+      });
+
+      // الأرباح
+      function renderProf() {
+        const lockBox = document.getElementById("prof-lock-box");
+        const contentBox = document.getElementById("prof-unlocked-content");
+        if (!profitUnlocked) {
+          lockBox.style.display = "block";
+          contentBox.style.display = "none";
+          return;
+        }
+        lockBox.style.display = "none";
+        contentBox.style.display = "block";
+
+        const salesSum = bills.reduce((a, b) => a + Number(b.total || 0), 0);
+        const costSum = bills.reduce((a, b) => a + Number(b.costTotal || 0), 0);
+        const profitSum = bills.reduce((a, b) => a + Number(b.profit || 0), 0);
+        const stockVal = items.reduce((a, b) => a + Number(b.buy || 0) * Number(b.count || 0), 0);
+
+        document.getElementById("out-sales").textContent = salesSum.toFixed(2) + " ج.م";
+        document.getElementById("out-profit").textContent = profitSum.toFixed(2) + " ج.م";
+        document.getElementById("out-cost").textContent = costSum.toFixed(2) + " ج.م";
+        document.getElementById("out-stock").textContent = stockVal.toFixed(2) + " ج.م";
+
+        const box = document.getElementById("prof-records");
+        box.innerHTML = "";
+        if (!bills.length) {
+          box.innerHTML = "<div style='color:#6b7280'>لا توجد فواتير بعد</div>";
+          return;
+        }
+        bills.forEach((b) => {
+          const card = document.createElement("div");
+          card.className = "record-card";
+          card.innerHTML =
+            "<div class='record-top'><span>" + b.id + " (" + b.payType + ")</span>" +
+            "<span class='pill pill-red'>ربح: " + Number(b.profit || 0).toFixed(2) + " ج.م</span></div>" +
+            "<div class='record-sub'><span>التاريخ: " + b.date + "</span>" +
+            "<strong>إجمالي: " + Number(b.total || 0).toFixed(2) + " ج.م</strong></div>";
+          box.appendChild(card);
+        });
+      }
+
+      // المساعد الذكي
+      function runLocalAi(rawText) {
+        const q = String(rawText || "").trim();
+        if (!q) return "اكتب سؤالك أو اختر زر سريع (ملخص، نواقص، الشكك).";
+
+        if (q.includes("مخزون") && (q.includes("افتح") || q.includes("روح"))) {
+          openTab("inv");
+          return "تم فتح قسم المخزون.";
+        }
+        if (q.includes("شكك") && (q.includes("افتح") || q.includes("روح"))) {
+          openTab("shk");
+          return "تم فتح قسم الشكك.";
+        }
+        if (q.includes("كاشير") && (q.includes("افتح") || q.includes("روح"))) {
+          openTab("pos");
+          return "تم فتح الكاشير.";
+        }
+        if (q.includes("أرباح") || q.includes("ارباح")) {
+          openTab("prof");
+          return "قسم الأرباح محمي بكلمة السر 7928؛ أدخل الكود لعرض الأرباح.";
+        }
+
+        const addMatch = items.find((x) => q.includes(x.title));
+        if (addMatch && (q.includes("أضف") || q.includes("اضف") || q.includes("حط") || q.includes("فاتورة"))) {
+          if (addItemToCart(addMatch)) {
+            openTab("pos");
+            return "تمت إضافة (" + addMatch.title + ") إلى الفاتورة الحالية.";
+          }
+          return "تعذر إضافة (" + addMatch.title + ")؛ تحقق من الكمية المتاحة.";
+        }
+
+        if (q.includes("نواقص") || q.includes("قليل") || q.includes("ناقص")) {
+          const low = items.filter((x) => Number(x.count || 0) <= 5);
+          if (!low.length) return "كل الأصناف متوفرة بكمية أكبر من 5 وحدات حالياً.";
+          return "أصناف كميتها 5 أو أقل:\n" + low.map((x) => "• " + x.title + ": " + x.count).join("\n");
+        }
+
+        if (q.includes("شك")) {
+          const pendingShks = shks.filter((s) => !s.done);
+          const لنا = pendingShks.filter((s) => s.side === "لنا").reduce((a, b) => a + Number(b.val || 0), 0);
+          const علينا = pendingShks.filter((s) => s.side === "علينا").reduce((a, b) => a + Number(b.val || 0), 0);
+          return "الشكك المعلقة: " + pendingShks.length + "\nلنا: " + لنا.toFixed(2) + " ج.م\nعلينا: " + علينا.toFixed(2) + " ج.م";
+        }
+
+        const stockVal = items.reduce((a, b) => a + Number(b.buy || 0) * Number(b.count || 0), 0);
+        const pendingShksCount = shks.filter((s) => !s.done).length;
+        return (
+          "ملخص النظام الحالي:\n" +
+          "• عدد الأصناف: " + items.length + "\n" +
+          "• قيمة المخزون (شراء): " + stockVal.toFixed(2) + " ج.م\n" +
+          "• عدد الفواتير المسجلة: " + bills.length + "\n" +
+          "• الشكك المعلقة: " + pendingShksCount
+        );
+      }
+
+      function handleAiAsk() {
+        const input = document.getElementById("ai-prompt-input");
+        const replyBox = document.getElementById("ai-reply-box");
+        const text = input.value.trim();
+        replyBox.textContent = runLocalAi(text);
+        input.value = "";
+      }
+
+      document.getElementById("btn-ai-send").addEventListener("click", handleAiAsk);
+      document.getElementById("ai-prompt-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleAiAsk();
+        }
+      });
+      document.querySelectorAll("[data-ai-q]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("ai-reply-box").textContent = runLocalAi(btn.dataset.aiQ);
+        });
+      });
+
+      function renderScreen() {
+        renderPosGrid();
+        renderBill();
+        renderShks();
+        renderInv();
+        renderProf();
+      }
+
+      renderScreen();
+    })();
+  </script>
+</body>
+</html>
